@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "558409321667",
+    "project_id": "card-swipe-vw9ftz",
+    "storage_bucket": "card-swipe-vw9ftz.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:558409321667:android:4f57b4a6f9697b18d9e676",
+        "android_client_info": {
+          "package_name": "com.gideongeng.vividnews"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "558409321667-4ri44pru43ku9p10me9msgopsrl0hr37.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA2xwC5lc8oEa4BdmKAq1sVRUlaZoAVXHc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "558409321667-4ri44pru43ku9p10me9msgopsrl0hr37.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
