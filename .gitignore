@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+temp_iptv/
+app/build/
+*.jks
