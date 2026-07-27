@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "986285116386",
+    "project_id": "vivid-news",
+    "storage_bucket": "vivid-news.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:986285116386:android:0af1ac3f29ea533ece87bb",
+        "android_client_info": {
+          "package_name": "com.gideongeng.vividnews"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "986285116386-fv4t4pifc5pa3mgm40s3h9euh7a1v84s.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gideongeng.vividnews",
+            "certificate_hash": "9eb9296a5568c69817ac044a7dea3985481e355e"
+          }
+        },
+        {
+          "client_id": "986285116386-5e27lgf2nhp13ae0fcgbcf3huf3eaamp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvSGkZmzohgTUbo2xezBQy0q6YaGhefzQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "986285116386-5e27lgf2nhp13ae0fcgbcf3huf3eaamp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
