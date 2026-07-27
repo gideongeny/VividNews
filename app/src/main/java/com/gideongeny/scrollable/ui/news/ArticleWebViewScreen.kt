@@ -22,14 +22,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
 import androidx.compose.runtime.*
+import android.net.Uri
 import androidx.compose.material.icons.filled.Article
-import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
-import com.google.mlkit.nl.translate.TranslateLanguage
-import com.google.mlkit.nl.translate.Translation
-import com.google.mlkit.nl.translate.TranslatorOptions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,9 +43,6 @@ fun ArticleWebViewScreen(
     var isReaderMode by remember { mutableStateOf(false) }
     var readerHtml by remember { mutableStateOf<String?>(null) }
     var isLoadingReader by remember { mutableStateOf(false) }
-    var isTranslating by remember { mutableStateOf(false) }
-    var translatedHtml by remember { mutableStateOf<String?>(null) }
-    var isTranslated by remember { mutableStateOf(false) }
 
     LaunchedEffect(isReaderMode, url) {
         if (isReaderMode && readerHtml == null) {
@@ -90,42 +85,16 @@ fun ArticleWebViewScreen(
                         tint = if (isReaderMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
                     )
                 }
-                // Translate button (ML Kit – English -> Swahili)
-                IconButton(
-                    onClick = {
-                        if (isTranslated) {
-                            isTranslated = false
-                        } else {
-                            isTranslating = true
-                            val htmlToTranslate = readerHtml ?: "<html><body><p>Enable Reader Mode first to translate.</p></body></html>"
-                            // Extract visible text from HTML, translate, then re-wrap
-                            val plainText = htmlToTranslate.replace(Regex("<[^>]*>"), " ").trim()
-                            val options = TranslatorOptions.Builder()
-                                .setSourceLanguage(TranslateLanguage.ENGLISH)
-                                .setTargetLanguage(TranslateLanguage.SWAHILI)
-                                .build()
-                            val translator = Translation.getClient(options)
-                            translator.translate(plainText.take(5000))
-                                .addOnSuccessListener { translated ->
-                                    translatedHtml = "<html><head><style>body{font-family:sans-serif;line-height:1.6;padding:16px;color:#333;}</style></head><body><p>$translated</p></body></html>"
-                                    isTranslated = true
-                                    isTranslating = false
-                                }
-                                .addOnFailureListener {
-                                    isTranslating = false
-                                }
-                        }
-                    }
-                ) {
-                    if (isTranslating) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    } else {
-                        Icon(
-                            Icons.Default.Translate,
-                            contentDescription = "Translate",
-                            tint = if (isTranslated) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
-                        )
-                    }
+                // Open in browser button
+                IconButton(onClick = {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    context.startActivity(intent)
+                }) {
+                    Icon(
+                        Icons.Default.OpenInBrowser,
+                        contentDescription = "Open in browser",
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
                 }
                 // Share button — sends the article URL to WhatsApp, Twitter, etc.
                 IconButton(onClick = {
@@ -158,8 +127,6 @@ fun ArticleWebViewScreen(
             },
             update = { webView ->
                 when {
-                    isTranslated && translatedHtml != null ->
-                        webView.loadDataWithBaseURL(url, translatedHtml!!, "text/html", "UTF-8", null)
                     isReaderMode && readerHtml != null ->
                         webView.loadDataWithBaseURL(url, readerHtml!!, "text/html", "UTF-8", null)
                     !savedArticleHtml.isNullOrBlank() ->

@@ -17,10 +17,16 @@ android {
         applicationId = "com.gideongeng.vividnews"
         minSdk = 24
         targetSdk = 36
-        versionCode = 23
-        versionName = "3.8"
+        versionCode = 24
+        versionName = "3.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Only include 64-bit ABIs — these are 16KB page-size compatible
+        // and cuts the native library size in half compared to fat builds.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
 
         val localProperties = Properties()
         val localPropertiesFile = project.rootProject.file("local.properties")
@@ -63,6 +69,18 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = false
+        }
+        // Strip unused locale data to shrink size
+        resources {
+            excludes += setOf(
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE",
+                "META-INF/NOTICE.txt",
+                "META-INF/*.kotlin_module",
+                "DebugProbesKt.bin"
+            )
         }
     }
     bundle {
@@ -137,8 +155,9 @@ dependencies {
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.firestore)
 
-    // ML Kit Translation
-    implementation(libs.mlkit.translate)
+    // ML Kit removed — too large (~40MB). Translation can be
+    // added back later as an on-demand dynamic feature module.
+    // implementation(libs.mlkit.translate)
 
     // Jsoup (Reader Mode)
     implementation(libs.jsoup)
