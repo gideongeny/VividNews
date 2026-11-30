@@ -1,5 +1,6 @@
 package com.gideongeny.scrollable.ui.settings
 
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -41,6 +42,7 @@ fun SettingsScreen(
     authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val currentTheme by userPreferences.themeMode.collectAsState(initial = "auto")
+    val dynamicColorEnabled by userPreferences.dynamicColor.collectAsState(initial = true)
     val user by authViewModel.user.collectAsState()
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
@@ -111,6 +113,36 @@ fun SettingsScreen(
                             onClick = { scope.launch { userPreferences.setThemeMode("dark") } },
                             modifier = Modifier.weight(1f)
                         )
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(
+                                    "Dynamic Theming",
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                    color = Color.White
+                                )
+                                Text(
+                                    "Match accent colors to your wallpaper",
+                                    color = Color.White.copy(alpha = 0.5f),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Switch(
+                                checked = dynamicColorEnabled,
+                                onCheckedChange = { enabled ->
+                                    scope.launch { userPreferences.setDynamicColor(enabled) }
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = PrimaryGradientStart
+                                )
+                            )
+                        }
                     }
                 }
             }
@@ -201,12 +233,12 @@ fun SettingsScreen(
             ExpandableSettingsCard(
                 title = "About VividNews",
                 icon = Icons.Default.Info,
-                summary = "Version 3.7 — Built with ❤️ in Kenya"
+                summary = "Version 4.1 — Built with ❤️ in Kenya"
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     AboutRow(label = "App Name", value = "VividNews")
-                    Divider(color = Color.White.copy(alpha = 0.08f))
-                    AboutRow(label = "Version", value = "3.7 (Build 22)")
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+                    AboutRow(label = "Version", value = "4.1 (Build 26)")
                     Divider(color = Color.White.copy(alpha = 0.08f))
                     AboutRow(label = "Developer", value = "Gideon Geng")
                     Divider(color = Color.White.copy(alpha = 0.08f))

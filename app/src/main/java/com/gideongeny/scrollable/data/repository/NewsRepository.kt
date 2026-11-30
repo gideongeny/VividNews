@@ -173,6 +173,13 @@ class NewsRepository @Inject constructor(
                 "https://ew.com/feed/" to "Entertainment Weekly",
                 "https://www.rollingstone.com/feed/" to "Rolling Stone"
             )
+            "Art" -> listOf(
+                "https://www.theguardian.com/artanddesign/rss" to "Guardian Art & Design",
+                "https://feeds.npr.org/1008/rss.xml" to "NPR Arts & Life",
+                "https://hyperallergic.com/feed/" to "Hyperallergic",
+                "https://www.artnews.com/feed/" to "ARTnews",
+                "https://www.dezeen.com/feed/" to "Dezeen Design"
+            )
             "Health" -> listOf(
                 "http://feeds.bbci.co.uk/news/health/rss.xml" to "BBC Health",
                 "https://www.theguardian.com/society/health/rss" to "Guardian Health",

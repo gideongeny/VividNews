@@ -178,20 +178,19 @@ fun SplashLoginScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Brush.verticalGradient(listOf(Color(0xFF0D0D1A), Color(0xFF12122A))))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF0B0D10), Color(0xFF151921))))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxSize().padding(32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        // App icon (actual launcher icon, not emoji)
                         Image(
-                            painter = painterResource(id = R.mipmap.ic_launcher),
+                            painter = painterResource(id = R.drawable.vivid_boot_logo),
                             contentDescription = "VividNews Logo",
                             modifier = Modifier
-                                .size(96.dp)
-                                .clip(RoundedCornerShape(24.dp))
+                                .size(104.dp)
+                                .clip(RoundedCornerShape(52.dp))
                         )
                         Spacer(Modifier.height(24.dp))
                         Text(
@@ -203,7 +202,7 @@ fun SplashLoginScreen(
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "The fastest, most beautiful\nnews reader in the world.",
+                            "Global journalism, live markets,\nsports, and broadcast TV.",
                             color = Color.White.copy(alpha = 0.65f),
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = TextAlign.Center
@@ -211,7 +210,7 @@ fun SplashLoginScreen(
                         Spacer(Modifier.height(52.dp))
 
                         if (isLoading) {
-                            CircularProgressIndicator(color = Color(0xFF7C6EF7))
+                            CircularProgressIndicator(color = Color(0xFFC8102E))
                         } else {
                             // Google Sign-In
                             Button(

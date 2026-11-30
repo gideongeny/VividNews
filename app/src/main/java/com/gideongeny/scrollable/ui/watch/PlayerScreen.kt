@@ -1,11 +1,7 @@
 package com.gideongeny.scrollable.ui.watch
 
-import android.app.Activity
-import android.app.PictureInPictureParams
-import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.net.Uri
-import android.os.Build
-import android.util.Rational
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -28,7 +24,11 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.ui.PlayerView
-import android.content.res.Configuration
+import android.app.PictureInPictureParams
+import android.os.Build
+import android.util.Rational
+import com.gideongeny.scrollable.MainActivity
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -38,16 +38,26 @@ fun PlayerScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val activity = context as? MainActivity
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     var exoPlayer by remember { mutableStateOf<ExoPlayer?>(null) }
+    val inPipMode by remember(activity) {
+        activity?.inPipMode ?: MutableStateFlow(false)
+    }.collectAsState(initial = false)
 
     // Unlock orientation when entering player, lock back when leaving
     DisposableEffect(Unit) {
-        val activity = context as? Activity
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
+        activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
         onDispose {
-            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+    }
+
+    DisposableEffect(Unit) {
+        activity?.setLivePlaybackActive(true)
+        onDispose {
+            activity?.setLivePlaybackActive(false)
         }
     }
 
@@ -72,40 +82,32 @@ fun PlayerScreen(
 
     fun enterPip() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val activity = context as? Activity ?: return
+            val host = activity ?: return
             val params = PictureInPictureParams.Builder()
                 .setAspectRatio(Rational(16, 9))
                 .build()
-            activity.enterPictureInPictureMode(params)
+            host.enterPictureInPictureMode(params)
         }
     }
 
-    if (isLandscape) {
-        // Fullscreen landscape layout — no top bar, immersive player
+    if (inPipMode) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black)
         ) {
-            if (exoPlayer != null) {
-                AndroidView(
-                    factory = { ctx ->
-                        PlayerView(ctx).apply {
-                            player = exoPlayer
-                            useController = true
-                            setShowNextButton(false)
-                            setShowPreviousButton(false)
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
-                    color = Color.White
-                )
-            }
-            // PiP button in landscape
+            LivePlayerView(exoPlayer = exoPlayer, useController = false)
+        }
+        return
+    }
+
+    if (isLandscape) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+        ) {
+            LivePlayerView(exoPlayer = exoPlayer, useController = true)
             IconButton(
                 onClick = { enterPip() },
                 modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
@@ -114,7 +116,6 @@ fun PlayerScreen(
             }
         }
     } else {
-        // Portrait layout — show top bar with channel name
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -137,7 +138,6 @@ fun PlayerScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(Modifier.weight(1f))
-                // PiP button
                 IconButton(onClick = { enterPip() }) {
                     Icon(Icons.Default.PictureInPicture, contentDescription = "Picture-in-Picture", tint = Color.White)
                 }
@@ -148,25 +148,36 @@ fun PlayerScreen(
                     .fillMaxWidth()
                     .weight(1f)
             ) {
-                if (exoPlayer != null) {
-                    AndroidView(
-                        factory = { ctx ->
-                            PlayerView(ctx).apply {
-                                player = exoPlayer
-                                useController = true
-                                setShowNextButton(false)
-                                setShowPreviousButton(false)
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                        color = Color.White
-                    )
-                }
+                LivePlayerView(exoPlayer = exoPlayer, useController = true)
             }
+        }
+    }
+}
+
+@OptIn(UnstableApi::class)
+@Composable
+private fun LivePlayerView(
+    exoPlayer: ExoPlayer?,
+    useController: Boolean
+) {
+    if (exoPlayer != null) {
+        AndroidView(
+            factory = { ctx ->
+                PlayerView(ctx).apply {
+                    player = exoPlayer
+                    setShowNextButton(false)
+                    setShowPreviousButton(false)
+                }
+            },
+            update = { view ->
+                view.player = exoPlayer
+                view.useController = useController
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+    } else {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = Color.White)
         }
     }
 }

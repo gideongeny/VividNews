@@ -17,8 +17,8 @@ android {
         applicationId = "com.gideongeng.vividnews"
         minSdk = 24
         targetSdk = 36
-        versionCode = 24
-        versionName = "3.9"
+        versionCode = 27
+        versionName = "4.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

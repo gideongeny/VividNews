@@ -2,18 +2,31 @@ package com.gideongeny.scrollable.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val DarkBackground = Color(0xFF0F0F12)
-val SurfaceColor = Color(0xFF1C1C23)
-val CardBackground = Color(0xFF252530)
+// Authoritative Editorial Newsroom Palette (Sky News / NY Post / CNN inspired)
+val DarkBackground = Color(0xFF0B0D10)
+val SurfaceColor = Color(0xFF14181F)
+val CardBackground = Color(0xFF1B2029)
 
-val PrimaryGradientStart = Color(0xFF6366F1)
-val PrimaryGradientEnd = Color(0xFFA855F7)
+val EditorialRed = Color(0xFFC8102E)
+val EditorialRedDark = Color(0xFF9B0C23)
+val EditorialInk = Color(0xFF111418)
+val EditorialPaper = Color(0xFFF8F9FA)
 
-val SecondaryGradientStart = Color(0xFF3B82F6)
-val SecondaryGradientEnd = Color(0xFF2DD4BF)
+// Kept as semantic tokens so existing callers stay compatible without purple AI gradients
+val PrimaryGradientStart = Color(0xFFC8102E)
+val PrimaryGradientEnd = Color(0xFFE11D48)
 
-val TextPrimary = Color(0xFFF9FAFB)
-val TextSecondary = Color(0xFF9CA3AF)
+val SecondaryGradientStart = Color(0xFF0EA5E9)
+val SecondaryGradientEnd = Color(0xFF0284C7)
 
-val GlassBorder = Color(0x33FFFFFF)
-val GlowEffect = Color(0x1A6366F1)
+val TextPrimary = Color(0xFFF8FAFC)
+val TextSecondary = Color(0xFF94A3B8)
+
+val MarketGreen = Color(0xFF16A34A)
+val MarketRed = Color(0xFFDC2626)
+val LivePulseRed = Color(0xFFEF4444)
+
+val GlassBorder = Color(0x2EFFFFFF)
+val GlassSurfaceDark = Color(0x9914181F)
+val GlassSurfaceLight = Color(0xB8FFFFFF)
+val GlowEffect = Color(0x1AC8102E)

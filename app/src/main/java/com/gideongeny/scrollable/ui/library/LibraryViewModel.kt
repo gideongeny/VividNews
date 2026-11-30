@@ -28,4 +28,27 @@ class LibraryViewModel @Inject constructor(
             repository.deleteArticle(article)
         }
     }
+
+    fun saveOfflineArticle(
+        url: String,
+        title: String,
+        imageUrl: String?,
+        rawHtml: String?
+    ) {
+        viewModelScope.launch {
+            val entity = ArticleEntity(
+                url = url,
+                title = title.ifBlank { "Saved Article" },
+                description = null,
+                imageUrl = imageUrl,
+                sourceName = try {
+                    android.net.Uri.parse(url).host?.removePrefix("www.") ?: "VividNews"
+                } catch (_: Exception) { "VividNews" },
+                publishedAt = "",
+                content = null,
+                offlineHtml = rawHtml
+            )
+            repository.saveArticle(entity)
+        }
+    }
 }

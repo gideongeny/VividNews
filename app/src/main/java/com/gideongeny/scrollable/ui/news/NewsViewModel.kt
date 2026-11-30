@@ -31,7 +31,7 @@ class NewsViewModel @Inject constructor(
     // All categories including new ones
     val categories = listOf(
         "Home", "Breaking News", "Kenya", "Africa",
-        "Sports", "Politics", "Entertainment", "Health",
+        "Sports", "Politics", "Entertainment", "Art", "Health",
         "Technology", "Business", "Science",
         "Asia", "Europe", "Americas", "Oceania"
     )

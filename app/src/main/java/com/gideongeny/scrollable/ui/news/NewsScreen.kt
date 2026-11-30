@@ -7,6 +7,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,9 +15,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.gideongeny.scrollable.ui.components.LiquidGlassBox
 import com.gideongeny.scrollable.ui.components.WeatherDetailDialog
 import com.gideongeny.scrollable.data.remote.WeatherCity
+import com.gideongeny.scrollable.ui.markets.BusinessMarketsSection
+import com.gideongeny.scrollable.ui.sports.SportsMatchCenterSection
+import com.gideongeny.scrollable.ui.theme.EditorialRed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Info
@@ -25,6 +31,10 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import coil.request.ImageRequest
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -65,7 +75,8 @@ fun NewsScreen(
     adManager: AdManager,
     onNavigateToArticle: (String) -> Unit,
     onNavigateToContact: () -> Unit,
-    onNavigateToSettings: () -> Unit = {}
+    onNavigateToSettings: () -> Unit = {},
+    onNavigateToWeather: (String) -> Unit = {}
 ) {
     val articles = viewModel.articlesFlow.collectAsLazyPagingItems()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
@@ -137,11 +148,21 @@ fun NewsScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "VividNews",
-                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onBackground
-            )
+            Column {
+                Text(
+                    text = "VIVIDNEWS",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Black
+                    ),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "GLOBAL EDITION • LIVE",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = EditorialRed
+                )
+            }
             
             IconButton(onClick = onNavigateToSettings) {
                 Icon(
@@ -197,7 +218,7 @@ fun NewsScreen(
                                 weatherIcon = weather?.weatherIcon,
                                 windSpeed = weather?.windSpeed,
                                 isLoading = loadingCities.contains(city.name),
-                                onClick = { selectedWeatherCity = city }
+                                onClick = { onNavigateToWeather(city.name) }
                             )
                         }
                     }
@@ -206,9 +227,9 @@ fun NewsScreen(
                     if (trendingTopics.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "🔥 Trending Topics",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onBackground
+                            text = "TRENDING NOW",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                            color = EditorialRed
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         LazyRow(
@@ -240,12 +261,22 @@ fun NewsScreen(
                                 onClick = { viewModel.selectCategory(category) },
                                 label = { Text(category) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = PrimaryGradientEnd,
-                                    selectedLabelColor = MaterialTheme.colorScheme.surface
+                                    selectedContainerColor = EditorialRed,
+                                    selectedLabelColor = Color.White
                                 )
                             )
                         }
                     }
+                }
+            }
+
+            if (selectedCategory == "Business" && searchQuery.isBlank()) {
+                item {
+                    BusinessMarketsSection()
+                }
+            } else if (selectedCategory == "Sports" && searchQuery.isBlank()) {
+                item {
+                    SportsMatchCenterSection()
                 }
             }
 
@@ -314,15 +345,9 @@ fun NewsScreen(
                                     }
                                 },
                                 onSave = {
-                                    adManager.showRewardedAd(
-                                        activity = context as android.app.Activity,
-                                        onRewardEarned = {
-                                            viewModel.saveArticle(article) {
-                                                showSnackbar = true
-                                            }
-                                        },
-                                        onAdDismissed = {}
-                                    )
+                                    viewModel.saveArticle(article) {
+                                        showSnackbar = true
+                                    }
                                 },
                                 onSpeak = {
                                     val text = "${article.title}. ${article.description ?: ""}"
@@ -420,77 +445,110 @@ fun ArticleCard(
     onShare: () -> Unit,
     onDelete: (() -> Unit)? = null
 ) {
-    GlassCard(
-        modifier = Modifier.clickable { onClick() }
+    val context = LocalContext.current
+    LiquidGlassBox(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        alpha = 0.68f
     ) {
-        if (!article.imageUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = article.imageUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp)
-                    .clip(RoundedCornerShape(16.dp))
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-        
-        Text(
-            text = article.title,
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        
-        Spacer(modifier = Modifier.height(4.dp))
-        
-        if (!article.description.isNullOrBlank()) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            if (!article.imageUrl.isNullOrBlank()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(context)
+                            .data(article.imageUrl)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = article.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(10.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(EditorialRed)
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = article.sourceName.uppercase(),
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
             Text(
-                text = article.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
+                text = article.title,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold
+                ),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val wordCount = (article.content ?: article.description ?: article.title).split("\\s+".toRegex()).size
-            val readTime = maxOf(1, wordCount / 200)
-            
-            Column {
+            Spacer(modifier = Modifier.height(6.dp))
+
+            if (!article.description.isNullOrBlank()) {
                 Text(
-                    text = article.sourceName,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = PrimaryGradientEnd
+                    text = article.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = "$readTime min read",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
-                )
+                Spacer(modifier = Modifier.height(10.dp))
             }
-            
-            Row {
-                IconButton(onClick = onShare) {
-                    Icon(Icons.Default.Share, contentDescription = "Share")
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val wordCount = (article.content ?: article.description ?: article.title).split("\\s+".toRegex()).size
+                val readTime = maxOf(1, wordCount / 200)
+
+                Column {
+                    Text(
+                        text = article.sourceName,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = EditorialRed
+                    )
+                    Text(
+                        text = "$readTime min read",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                    )
                 }
-                IconButton(onClick = onSpeak) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = "Listen to snippet")
-                }
-                if (onDelete != null) {
-                    IconButton(onClick = onDelete) {
-                        Icon(androidx.compose.material.icons.Icons.Default.Delete, contentDescription = "Delete")
+
+                Row {
+                    IconButton(onClick = onShare) {
+                        Icon(Icons.Default.Share, contentDescription = "Share")
                     }
-                } else {
-                    IconButton(onClick = onSave) {
-                        Icon(Icons.Default.Star, contentDescription = "Save")
+                    IconButton(onClick = onSpeak) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = "Listen to snippet")
+                    }
+                    if (onDelete != null) {
+                        IconButton(onClick = onDelete) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete")
+                        }
+                    } else {
+                        IconButton(onClick = onSave) {
+                            Icon(Icons.Default.Download, contentDescription = "Download offline")
+                        }
                     }
                 }
             }

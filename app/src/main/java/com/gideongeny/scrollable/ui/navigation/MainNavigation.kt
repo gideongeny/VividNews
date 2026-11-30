@@ -6,11 +6,26 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.gideongeny.scrollable.ui.components.LiquidGlassBox
+import com.gideongeny.scrollable.ui.theme.EditorialRed
+import com.gideongeny.scrollable.ui.weather.WeatherScreen
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.gideongeny.scrollable.MainActivity
+import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -37,17 +52,22 @@ import com.gideongeny.scrollable.ui.weather.WeatherViewModel
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
     object News    : Screen("news",    "Home",    Icons.Default.Home)
-    object Watch   : Screen("watch",   "Watch",   Icons.Default.PlayCircle)
-    object Listen  : Screen("listen",  "Listen",  Icons.Default.Mic)
-    object Library : Screen("library", "Library", Icons.AutoMirrored.Filled.List)
+    object Watch   : Screen("watch",   "TV",      Icons.Default.PlayCircle)
+    object Listen  : Screen("listen",  "Audio",   Icons.Default.Mic)
+    object Weather : Screen("weather", "Weather", Icons.Default.WbSunny)
+    object Library : Screen("library", "Saved",   Icons.AutoMirrored.Filled.List)
 }
 
-val bottomNavItems = listOf(Screen.News, Screen.Watch, Screen.Listen, Screen.Library)
-val mainScreenRoutes = setOf(Screen.News.route, Screen.Watch.route, Screen.Listen.route, Screen.Library.route)
+val bottomNavItems = listOf(Screen.News, Screen.Watch, Screen.Listen, Screen.Weather, Screen.Library)
+val mainScreenRoutes = setOf(Screen.News.route, Screen.Watch.route, Screen.Listen.route, Screen.Weather.route, Screen.Library.route)
 
 @Composable
 fun MainAppScreen(adManager: AdManager, userPreferences: UserPreferences) {
     val navController = rememberNavController()
+    val activity = LocalContext.current as? MainActivity
+    val inPipMode by remember(activity) {
+        activity?.inPipMode ?: MutableStateFlow(false)
+    }.collectAsState(initial = false)
 
     // ─── Activity-scoped ViewModels ─────────────────────────────────
     // By calling hiltViewModel() here (outside composable {}), the VMs
@@ -61,33 +81,46 @@ fun MainAppScreen(adManager: AdManager, userPreferences: UserPreferences) {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route
 
-            if (currentRoute in mainScreenRoutes) {
-                NavigationBar(
-                    containerColor = SurfaceColor,
-                    contentColor = Color.White
+            if (!inPipMode && currentRoute in mainScreenRoutes) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
                 ) {
-                    bottomNavItems.forEach { item ->
-                        NavigationBarItem(
-                            selected = currentRoute == item.route,
-                            onClick = {
-                                navController.navigate(item.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(item.icon, contentDescription = item.title) },
-                            label = { Text(item.title) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = PrimaryGradientEnd,
-                                selectedTextColor = PrimaryGradientEnd,
-                                indicatorColor = SurfaceColor,
-                                unselectedIconColor = Color.Gray,
-                                unselectedTextColor = Color.Gray
-                            )
-                        )
+                    LiquidGlassBox(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(26.dp),
+                        alpha = 0.62f
+                    ) {
+                        NavigationBar(
+                            containerColor = Color.Transparent,
+                            tonalElevation = 0.dp
+                        ) {
+                            bottomNavItems.forEach { item ->
+                                NavigationBarItem(
+                                    selected = currentRoute == item.route,
+                                    onClick = {
+                                        navController.navigate(item.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = { Icon(item.icon, contentDescription = item.title) },
+                                    label = { Text(item.title, maxLines = 1) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = EditorialRed,
+                                        selectedTextColor = EditorialRed,
+                                        indicatorColor = EditorialRed.copy(alpha = 0.14f),
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f),
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f)
+                                    )
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -96,7 +129,7 @@ fun MainAppScreen(adManager: AdManager, userPreferences: UserPreferences) {
         NavHost(
             navController = navController,
             startDestination = "splash",
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(if (inPipMode) PaddingValues(0.dp) else innerPadding)
         ) {
             composable("splash") {
                 SplashLoginScreen(
@@ -115,7 +148,11 @@ fun MainAppScreen(adManager: AdManager, userPreferences: UserPreferences) {
                     adManager = adManager,
                     onNavigateToArticle = { url -> navController.navigate("article/${url}") },
                     onNavigateToContact  = { navController.navigate("contact_us") },
-                    onNavigateToSettings = { navController.navigate("settings") }
+                    onNavigateToSettings = { navController.navigate("settings") },
+                    onNavigateToWeather = { city ->
+                        val encoded = java.net.URLEncoder.encode(city, "UTF-8")
+                        navController.navigate("weather/$encoded")
+                    }
                 )
             }
             composable("settings") {
@@ -160,6 +197,22 @@ fun MainAppScreen(adManager: AdManager, userPreferences: UserPreferences) {
                 )
             }
             composable(Screen.Listen.route) { ListenScreen() }
+            composable(Screen.Weather.route) {
+                WeatherScreen()
+            }
+            composable(
+                route = "weather/{city}",
+                arguments = listOf(navArgument("city") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val city = java.net.URLDecoder.decode(
+                    backStackEntry.arguments?.getString("city") ?: "Nairobi",
+                    "UTF-8"
+                )
+                WeatherScreen(
+                    initialCityName = city,
+                    onBack = { navController.navigateUp() }
+                )
+            }
             composable(Screen.Library.route) {
                 LibraryScreen(
                     onNavigateToArticle = { url -> navController.navigate("article/${url}") }

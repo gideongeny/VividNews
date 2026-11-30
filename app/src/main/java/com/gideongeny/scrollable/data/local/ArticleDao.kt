@@ -14,6 +14,9 @@ interface ArticleDao {
     @Delete
     suspend fun deleteArticle(article: ArticleEntity)
 
+    @Query("SELECT * FROM articles WHERE url = :url LIMIT 1")
+    suspend fun getArticleByUrl(url: String): ArticleEntity?
+
     @Query("SELECT EXISTS(SELECT * FROM articles WHERE url = :url)")
     fun isArticleSaved(url: String): Flow<Boolean>
 

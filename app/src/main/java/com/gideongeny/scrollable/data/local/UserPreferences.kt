@@ -3,6 +3,7 @@ package com.gideongeny.scrollable.data.local
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -23,7 +24,8 @@ class UserPreferences @Inject constructor(
         private val MOST_READ_CATEGORY_KEY = stringPreferencesKey("most_read_category")
         private val CATEGORY_COUNTS_KEY = stringPreferencesKey("category_read_counts")
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode") // "auto", "light", "dark"
-        private val HAS_SEEN_ONBOARDING_KEY = androidx.datastore.preferences.core.booleanPreferencesKey("has_seen_onboarding")
+        val DYNAMIC_COLOR_KEY = booleanPreferencesKey("dynamic_color")
+        private val HAS_SEEN_ONBOARDING_KEY = booleanPreferencesKey("has_seen_onboarding")
     }
 
     // Serialise category counts as "Cat1:3,Cat2:7" etc.
@@ -76,6 +78,16 @@ class UserPreferences @Inject constructor(
     suspend fun setThemeMode(mode: String) {
         context.dataStore.edit { prefs ->
             prefs[THEME_MODE_KEY] = mode
+        }
+    }
+
+    val dynamicColor: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[DYNAMIC_COLOR_KEY] ?: true // default to true (Material You on by default)
+    }
+
+    suspend fun setDynamicColor(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[DYNAMIC_COLOR_KEY] = enabled
         }
     }
 

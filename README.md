@@ -1,39 +1,80 @@
 # VividNews
 
-![Vivid News](https://raw.githubusercontent.com/mukht/Android/Scrollable-master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png)
+<p align="left">
+  <img src="docs/favicon.svg" alt="VividNews Logo" width="84" />
+</p>
 
-A premium, modern Android news aggregation app demonstrating the absolute latest trends in Mobile Development and UI/UX Design natively built using **Jetpack Compose**.
+**VividNews** is a modern, editorial-grade Android news, live broadcast TV, markets, sports, weather, and podcast application built natively with **Jetpack Compose**, **Material You**, and **Media3 (ExoPlayer)**.
 
-VividNews curates top headlines from across the globe dynamically using the [NewsAPI](https://newsapi.org/), while immersing users in a stunning "Glassmorphism" interface adorned with micro-animations and seamless gradients.
-
-## 🌟 Key Features
-
-* **Live Global News**: Fetch real-time articles categorized by General, Business, Technology, Entertainment, Health, Science, and Sports.
-* **Smart Search**: Dive into topics deeply using the in-built powerful search bar powered by debounce handling.
-* **Premium UI/UX**: The application runs completely on a bespoke Dark/Light theme featuring semi-transparent glass cards, blur effects, color gradients, and native Compose animated visibility effects.
-* **In-App Reader**: Gone are the days of external browsers snapping users out of your application! Read full news articles securely within the integrated WebView.
-* **Personalized Library**: Swipe right or tap the bookmark icon to seamlessly save interesting articles to your localized database, which caches the entire article snippet for instant retrieval.
-* **Monetization Engine**: Engineered dynamically with Google Mobile Ads (GMA) SDK. Native Ad banners inject naturally within feeds, App Open Ads trigger logically, and Interstitial/Rewarded models are perfectly hooked into native application state flows.
-
-## 🏗️ Architecture Stack
-
-VividNews is structurally engineered with the gold standard **MVVM (Model-View-ViewModel)** heavily emphasizing best practices:
-- **UI Framework**: [Jetpack Compose](https://developer.android.com/jetpack/compose) for a declarative, dynamic frontend.
-- **Dependency Injection**: [Hilt](https://dagger.dev/hilt/) for robust modular dependency provision.
-- **Networking/Data**: [Retrofit](https://square.github.io/retrofit/) & [Moshi](https://github.com/square/moshi) handling API calls.
-- **Local Persistence**: [Room Database](https://developer.android.com/training/data-storage/room) mapping real-time models into SQLite flawlessly.
-- **Image Caching**: [Coil Compose](https://coil-kt.github.io/coil/compose/) for asynchronous fetching of rich article thumbnails.
-- **Coroutines & Flows**: End-to-end reactive concurrency bridging local states with UI recomposition natively.
-
-## 🚀 Getting Started
-
-1. Clone the repository.
-2. The project dynamically requires an Android SDK via locally generated `local.properties`. Gradle wrapper 8.11.1 will manage KSP annotation tasks out of the box.
-3. **API Key Integration**: To query `NewsAPI.org`, an API key has already been embedded in the Data Layer endpoint.
-4. Clean and Rebuild via `Android Studio -> Build -> Make Project`.
-
-## 📸 Screenshots
-*(Coming Soon - A beautifully constructed preview collage of the app in action!)*
+Designed for speed, clarity, and offline reliability, VividNews pairs an authoritative newsroom layout with **Liquid Glass** translucent surfaces, native Compose article reading, live stock & sports trackers, animated city weather, and TikTok-style vertical live TV.
 
 ---
-*Developed proudly as a demonstration of modern scalable Android Architecture using Jetpack Compose.*
+
+## Key Features
+
+### Editorial News & Native Offline Reader
+- **Multi-Source Global & Regional Feeds**: Curated RSS & API aggregation across Home, Breaking News, Kenya, Africa, Politics, Business, Technology, Science, Sports, Entertainment, Art, and Health.
+- **Native Compose Reader Mode**: Clean, distraction-free reading with adjustable font size, Editorial Serif / Clean Sans typography, and Auto / Paper / Sepia / Night themes (with 1-tap fallback to WebView or browser).
+- **Offline Article Downloads**: Save full articles locally to Room (`ArticleEntity.offlineHtml`) for instant offline reading.
+- **In-App Article Video Playback**: Automatically detects direct MP4/HLS streams and embedded videos inside articles and plays them directly in-app.
+
+### Live Markets & Sports Match Center
+- **Business Stock Exchange & Interactive Chart**: Live quotes and an interactive touch-scrubbing sparkline chart for major global indices and equities (`S&P 500`, `NASDAQ`, `DOW 30`, `FTSE 100`, `AAPL`, `NVDA`, `BTC-USD`).
+- **Sports Match Center**: Real-time scorecards with club badges (`Team A vs Team B`), live match clock, kickoff countdowns, and `FT` results for Premier League, UCL, and NBA, plus race/individual standings for **Formula 1** and **ATP Tennis**.
+
+### TikTok-Style Live TV & Auto-PiP
+- **Vertical Swipe Live TV**: Full-screen `VerticalPager` over global HLS broadcast streams with transparent **Liquid Glass** region filters, mute/unmute, share, and fullscreen controls.
+- **Automatic Picture-in-Picture (PiP)**: Seamlessly enters PiP when leaving the app during active live stream playback.
+
+### Dedicated Animated Weather Page
+- **7-Day City Forecasts**: Powered by Open-Meteo and OpenWeather, displaying city skyline backgrounds, feels-like, humidity, wind speed, and weekly temperature ranges.
+- **Live Canvas Weather Effects**: Animated rain streaks, thunderstorm lightning flashes, drifting snow, pulsing sunshine beams, and clouds matched to live conditions.
+
+### Live Radio & Open-Source Podcasts (Offline)
+- **24/7 Live Radio**: Background-capable Media3 `MediaSessionService` for global and regional radio streams.
+- **Podcasts Hub**: Search and stream podcasts via open-source Piped YouTube audio streams and curated RSS feeds, with 1-tap `.m4a` download for offline listening.
+
+### Daily Multi-Category Notifications
+- Background `WorkManager` briefings for **Breaking News**, **Market News**, **Sports**, **Politics**, **Entertainment**, and **Art & Culture**.
+
+---
+
+## Tech Stack & Architecture
+
+- **UI**: Jetpack Compose, Material 3, Material You Dynamic Color, Custom Liquid Glass surfaces & Canvas animations
+- **Architecture**: MVVM + Repository pattern with Hilt Dependency Injection
+- **Concurrency & Paging**: Kotlin Coroutines, StateFlow, Paging 3
+- **Storage**: Room Database + Jetpack DataStore + Disk JSON Cache
+- **Networking & Parsing**: Retrofit, OkHttp, Moshi, Jsoup
+- **Media**: AndroidX Media3 (`ExoPlayer`, `HlsMediaSource`, `MediaSessionService`)
+- **Background Work & Push**: WorkManager + Firebase Cloud Messaging (FCM)
+- **Target Compliance**: Android 16 (`compileSdk = 36`, `targetSdk = 36`), 64-bit ABIs (`arm64-v8a`, `x86_64`) for 16 KB page-size compatibility
+
+---
+
+## Building Locally
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/gideongeny/VividNews.git
+   ```
+2. Add your API keys in `local.properties` at the project root (if using optional weather/news APIs):
+   ```properties
+   OPENWEATHER_API_KEY=your_key_here
+   GNEWS_API_KEY=your_key_here
+   NEWSDATA_API_KEY=your_key_here
+   MEDIASTACK_API_KEY=your_key_here
+   NEWSAPI_API_KEY=your_key_here
+   ```
+3. Build the Release APK & Android App Bundle (AAB):
+   ```bash
+   ./gradlew assembleRelease bundleRelease
+   ```
+   Outputs:
+   - APK: `app/build/outputs/apk/release/app-release.apk`
+   - AAB: `app/build/outputs/bundle/release/app-release.aab`
+
+---
+
+## Privacy Policy
+Hosted at: https://vivid-news.web.app/privacy-policy.html

@@ -1,9 +1,12 @@
 package com.gideongeny.scrollable
 
 import android.Manifest
+import android.app.PictureInPictureParams
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.util.Rational
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -16,6 +19,9 @@ import com.gideongeny.scrollable.data.local.UserPreferences
 import com.gideongeny.scrollable.ui.navigation.MainAppScreen
 import com.gideongeny.scrollable.ui.theme.VividReaderTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -26,6 +32,11 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var userPreferences: UserPreferences
+
+    private var livePlaybackActive = false
+
+    private val _inPipMode = MutableStateFlow(false)
+    val inPipMode: StateFlow<Boolean> = _inPipMode.asStateFlow()
 
     // Notification permission launcher (Android 13+)
     private val notificationPermissionLauncher =
@@ -63,18 +74,65 @@ class MainActivity : ComponentActivity() {
             .build()
         coil.Coil.setImageLoader(imageLoader)
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            _inPipMode.value = isInPictureInPictureMode
+        }
+
         enableEdgeToEdge()
         setContent {
             val themeMode by userPreferences.themeMode.collectAsState(initial = "auto")
-            VividReaderTheme(themeMode = themeMode) {
+            val dynamicColor by userPreferences.dynamicColor.collectAsState(initial = true)
+            VividReaderTheme(themeMode = themeMode, dynamicColor = dynamicColor) {
                 MainAppScreen(adManager = adManager, userPreferences = userPreferences)
             }
         }
     }
 
+    fun setLivePlaybackActive(active: Boolean) {
+        livePlaybackActive = active
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setPictureInPictureParams(
+                PictureInPictureParams.Builder()
+                    .setAspectRatio(Rational(16, 9))
+                    .setAutoEnterEnabled(active)
+                    .build()
+            )
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        // Android 12+ auto-enters via setAutoEnterEnabled; older versions need this hook.
+        if (livePlaybackActive &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+        ) {
+            enterPictureInPictureMode(
+                PictureInPictureParams.Builder()
+                    .setAspectRatio(Rational(16, 9))
+                    .build()
+            )
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(
+        isInPictureInPictureMode: Boolean,
+        newConfig: Configuration
+    ) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        _inPipMode.value = isInPictureInPictureMode
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode)
+        _inPipMode.value = isInPictureInPictureMode
+    }
+
     override fun onStart() {
         super.onStart()
-        // Show app open ad on cold starts / foregrounding
-        adManager.showAppOpenAd(this) {}
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !isInPictureInPictureMode) {
+            adManager.showAppOpenAd(this) {}
+        }
     }
 }

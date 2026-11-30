@@ -271,6 +271,7 @@ val FEATURED_PODCASTS = listOf(
 @Composable
 fun ListenScreen() {
     val context = LocalContext.current
+    var activeListenTab by remember { mutableStateOf(0) } // 0 = Live Radio, 1 = Podcasts
     var selectedCategory by remember { mutableStateOf("All") }
 
     var currentPlayingPodcast by remember { mutableStateOf<NewsPodcast?>(null) }
@@ -323,13 +324,42 @@ fun ListenScreen() {
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "Live Radio & News Streams",
+                if (activeListenTab == 0) "Live Radio & News Streams" else "Podcasts • Stream or Download Offline",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(0.5f)
+                color = MaterialTheme.colorScheme.onSurface.copy(0.55f)
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                FilterChip(
+                    selected = activeListenTab == 0,
+                    onClick = { activeListenTab = 0 },
+                    label = { Text("Live Radio") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = EditorialRed,
+                        selectedLabelColor = Color.White
+                    )
+                )
+                FilterChip(
+                    selected = activeListenTab == 1,
+                    onClick = { activeListenTab = 1 },
+                    label = { Text("Podcasts (Offline)") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = EditorialRed,
+                        selectedLabelColor = Color.White
+                    )
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            if (activeListenTab == 1) {
+                PodcastsTabContent(modifier = Modifier.weight(1f))
+            } else {
             // Category filters
             androidx.compose.foundation.lazy.LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -387,12 +417,13 @@ fun ListenScreen() {
                         onShare = {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, "🎙️ Listening to ${podcast.title} on VividNews: ${podcast.audioUrl}")
+                                putExtra(Intent.EXTRA_TEXT, "Listening to ${podcast.title} on VividNews: ${podcast.audioUrl}")
                             }
                             context.startActivity(Intent.createChooser(shareIntent, "Share station via"))
                         }
                     )
                 }
+            }
             }
         }
 

@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
@@ -40,7 +42,7 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun VividReaderTheme(
     themeMode: String = "auto", // "auto", "light", "dark"
-    dynamicColor: Boolean = false, // Disabled for premium custom palette
+    dynamicColor: Boolean = true, // Material You wallpaper colors on Android 12+
     content: @Composable () -> Unit
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -51,8 +53,8 @@ fun VividReaderTheme(
     }
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            // Potential for dynamic color, but we'll stick to our premium theme
-            if (darkTheme) DarkColorScheme else LightColorScheme
+            val context = LocalContext.current
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
